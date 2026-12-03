@@ -11,6 +11,7 @@ import BillingPage from "./pages/BillingPage";
 import CalendarPage from "./pages/CalendarPage";
 import DocumentsPage from "./pages/DocumentsPage";
 import PrivacyPage from "./pages/PrivacyPage";
+import DeleteAccountPage from "./pages/DeleteAccountPage";
 import SettingsPage from "./pages/SettingsPage";
 import NotificationsPage from "./pages/NotificationsPage";
 import RequireAuth from "./components/RequireAuth";
@@ -47,6 +48,7 @@ function App() {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/privacy" element={<PrivacyPage />} />
+      <Route path="/delete-account" element={<DeleteAccountPage />} />
       {/* Old links some may still have bookmarked — send them somewhere real. */}
       <Route path="/dashboard" element={<Navigate to="/app" replace />} />
 
