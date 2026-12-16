@@ -130,6 +130,47 @@ async function sendViaImprovmx(message, state) {
   throw lastErr;
 }
 
+// 15 Dec 2026: ImprovMX's shared servers kept landing in Outlook Junk even though SPF, DKIM and
+// DMARC all passed (SCL 5, "SpamFilterAuthJ"), and Hannah's emails to schools were not being
+// received. So dashboard emails now go out through the relocate@ Titan mailbox, the same route as
+// normal Titan mail, which the domain's SPF and DKIM already cover. Replies still go to the
+// family's own address (Reply-To), so they come back through ImprovMX into the family's Emails tab.
+// Set EMAIL_SEND_VIA=improvmx on Vercel to go back to the old route.
+const viaTitan = () =>
+  process.env.EMAIL_SEND_VIA !== "improvmx" && !!process.env.TITAN_EMAIL && !!process.env.TITAN_PASSWORD;
+
+async function sendViaTitan(message, state) {
+  state.port = "titan 465";
+  const transport = nodemailer.createTransport({
+    host: "smtp.titan.email",
+    port: 465,
+    secure: true,
+    auth: { user: process.env.TITAN_EMAIL, pass: process.env.TITAN_PASSWORD },
+    connectionTimeout: 8_000,
+    greetingTimeout: 8_000,
+    socketTimeout: 14_000,
+  });
+  return transport.sendMail(message);
+}
+
+async function deliver(message, state) {
+  if (!viaTitan()) return sendViaImprovmx(message, state);
+  try {
+    state.route = "titan";
+    return await sendViaTitan(message, state);
+  } catch (err) {
+    // Only fall back to ImprovMX when we never got as far as handing over the message.
+    const before = /ETIMEDOUT|ECONNECTION|ECONNREFUSED|ENOTFOUND|Greeting never received|Connection timeout|EAUTH|\b535\b/i.test(`${err?.code} ${err?.message}`);
+    console.error("send-email: Titan route failed:", err?.code, err?.message);
+    if (!before || !process.env.IMPROVMX_SMTP_USER) throw err;
+    state.route = "improvmx (Titan failed)";
+    // The ImprovMX route sends from the family address, so rebuild the From for it.
+    const alias = message.replyTo;
+    const fallbackFrom = /^any-alias/i.test(process.env.IMPROVMX_SMTP_USER) && alias ? alias : process.env.IMPROVMX_SMTP_USER;
+    return sendViaImprovmx({ ...message, from: { name: message.from.name, address: fallbackFrom } }, state);
+  }
+}
+
 // Put a copy of what was sent in the Titan mailbox's Sent folder. Best effort: it never
 // makes the send fail, and gives up after 7 seconds.
 async function copyToTitan(message, state) {
@@ -175,7 +216,7 @@ async function copyToTitan(message, state) {
 async function sendHandler(req, res, state) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
   if (!SB() || !KEY()) return res.status(503).json({ error: "Email sending isn't set up yet (Supabase keys missing)." });
-  if (!process.env.IMPROVMX_SMTP_USER || !process.env.IMPROVMX_SMTP_PASS)
+  if (!viaTitan() && (!process.env.IMPROVMX_SMTP_USER || !process.env.IMPROVMX_SMTP_PASS))
     return res.status(503).json({ error: "Email sending isn't set up yet (IMPROVMX_SMTP_USER / IMPROVMX_SMTP_PASS missing on Vercel)." });
 
   try {
@@ -191,6 +232,7 @@ async function sendHandler(req, res, state) {
     if (!familyId) return res.status(400).json({ error: "Which family is this for?" });
     if (!toList.length) return res.status(400).json({ error: "Add at least one email address in To." });
     if (!String(text || "").trim()) return res.status(400).json({ error: "The email is empty." });
+    if (!String(subject || "").trim()) return res.status(400).json({ error: "Add a subject before sending. Emails without one often land in spam." });
 
     state.stage = "looking up the family";
     // The family's application address -- school replies come back here.
@@ -252,7 +294,7 @@ async function sendHandler(req, res, state) {
 
     const fromName = process.env.EMAIL_FROM_NAME || "Heather Harries Relocation";
     const sendAsAlias = /^any-alias/i.test(process.env.IMPROVMX_SMTP_USER) && familyAddress;
-    const fromAddress = sendAsAlias ? familyAddress : process.env.IMPROVMX_SMTP_USER;
+    const fromAddress = viaTitan() ? process.env.TITAN_EMAIL : sendAsAlias ? familyAddress : process.env.IMPROVMX_SMTP_USER;
     const signature = `\n\n${staff.full_name || "The team"}\n${fromName}`;
     // On a reply or forward the signature goes above the quoted email, like Outlook.
     const raw = String(text).replace(/\s+$/, "");
@@ -284,8 +326,8 @@ async function sendHandler(req, res, state) {
       attachments: files,
     };
 
-    state.stage = "handing the email to the mail server (ImprovMX)";
-    const info = await sendViaImprovmx(message, state);
+    state.stage = viaTitan() ? "handing the email to the mail server (Titan)" : "handing the email to the mail server (ImprovMX)";
+    const info = await deliver(message, state);
     // The copy for Titan's Sent folder has no tracking image (opening it there is not a school open).
     const titanDone = copyToTitan({ ...message, html }, state);
 
@@ -342,9 +384,9 @@ async function sendHandler(req, res, state) {
         saved.push({ name: f.filename, type: f.contentType, size: f.content.length, path: up.ok ? path : null, ...(up.ok ? {} : { error: "couldn't be saved" }) });
       }
       const [patched] = await sb(`case_notes?id=eq.${note.id}`, { method: "PATCH", body: JSON.stringify({ email_attachments: saved }) });
-      return res.status(200).json({ ok: true, note: patched || note, titan: state.titan });
+      return res.status(200).json({ ok: true, note: patched || note, titan: state.titan, route: state.route });
     }
-    return res.status(200).json({ ok: true, note, titan: state.titan });
+    return res.status(200).json({ ok: true, note, titan: state.titan, route: state.route });
   } catch (err) {
     const msg = String(err?.message || err);
     const code = err?.code ? `${err.code}: ` : "";
@@ -358,7 +400,7 @@ async function sendHandler(req, res, state) {
         : /550|5\.1\.9|not correctly configured/i.test(msg)
         ? "The email server refused it (domain not verified for sending). Check the DKIM/SPF records on ImprovMX."
         : /\b535\b|EAUTH|invalid login|authentication/i.test(`${err?.code} ${msg}`)
-        ? "The email server login failed. Check IMPROVMX_SMTP_USER / IMPROVMX_SMTP_PASS on Vercel."
+        ? "The email server login failed. Check TITAN_EMAIL / TITAN_PASSWORD (or IMPROVMX_SMTP_USER / IMPROVMX_SMTP_PASS) on Vercel."
         : "Couldn't send that email.",
       detail,
     });
