@@ -130,14 +130,37 @@ async function sendViaImprovmx(message, state) {
   throw lastErr;
 }
 
-// 15 Dec 2026: ImprovMX's shared servers kept landing in Outlook Junk even though SPF, DKIM and
+// 15 Dec 2026 (see 16 Dec note below): ImprovMX's shared servers kept landing in Outlook Junk even though SPF, DKIM and
 // DMARC all passed (SCL 5, "SpamFilterAuthJ"), and Hannah's emails to schools were not being
 // received. So dashboard emails now go out through the relocate@ Titan mailbox, the same route as
 // normal Titan mail, which the domain's SPF and DKIM already cover. Replies still go to the
 // family's own address (Reply-To), so they come back through ImprovMX into the family's Emails tab.
 // Set EMAIL_SEND_VIA=improvmx on Vercel to go back to the old route.
+// 16 Dec 2026: the Titan route is now OPT-IN (EMAIL_SEND_VIA=titan). It sends as relocate@, and the
+// founders want every email to go out as the FAMILY's own address so any reply, however the school
+// sends it, comes back to that family. Default is the original ImprovMX route again.
+// EMAIL_SEND_VIA=smtp sends as the family address through any other SMTP service (Mailjet, Brevo,
+// Amazon SES...) set with SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASS on Vercel.
 const viaTitan = () =>
-  process.env.EMAIL_SEND_VIA !== "improvmx" && !!process.env.TITAN_EMAIL && !!process.env.TITAN_PASSWORD;
+  process.env.EMAIL_SEND_VIA === "titan" && !!process.env.TITAN_EMAIL && !!process.env.TITAN_PASSWORD;
+const viaSmtp = () =>
+  process.env.EMAIL_SEND_VIA === "smtp" && !!process.env.SMTP_HOST && !!process.env.SMTP_USER && !!process.env.SMTP_PASS;
+
+async function sendViaSmtp(message, state) {
+  const port = Number(process.env.SMTP_PORT || 587);
+  state.port = `${process.env.SMTP_HOST}:${port}`;
+  const transport = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port,
+    secure: port === 465,
+    requireTLS: port !== 465,
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    connectionTimeout: 8_000,
+    greetingTimeout: 8_000,
+    socketTimeout: 14_000,
+  });
+  return transport.sendMail(message);
+}
 
 async function sendViaTitan(message, state) {
   state.port = "titan 465";
@@ -154,6 +177,10 @@ async function sendViaTitan(message, state) {
 }
 
 async function deliver(message, state) {
+  if (viaSmtp()) {
+    state.route = "smtp";
+    return sendViaSmtp(message, state);
+  }
   if (!viaTitan()) return sendViaImprovmx(message, state);
   try {
     state.route = "titan";
@@ -216,7 +243,7 @@ async function copyToTitan(message, state) {
 async function sendHandler(req, res, state) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
   if (!SB() || !KEY()) return res.status(503).json({ error: "Email sending isn't set up yet (Supabase keys missing)." });
-  if (!viaTitan() && (!process.env.IMPROVMX_SMTP_USER || !process.env.IMPROVMX_SMTP_PASS))
+  if (!viaTitan() && !viaSmtp() && (!process.env.IMPROVMX_SMTP_USER || !process.env.IMPROVMX_SMTP_PASS))
     return res.status(503).json({ error: "Email sending isn't set up yet (IMPROVMX_SMTP_USER / IMPROVMX_SMTP_PASS missing on Vercel)." });
 
   try {
@@ -294,7 +321,7 @@ async function sendHandler(req, res, state) {
 
     const fromName = process.env.EMAIL_FROM_NAME || "Heather Harries Relocation";
     const sendAsAlias = /^any-alias/i.test(process.env.IMPROVMX_SMTP_USER) && familyAddress;
-    const fromAddress = viaTitan() ? process.env.TITAN_EMAIL : sendAsAlias ? familyAddress : process.env.IMPROVMX_SMTP_USER;
+    const fromAddress = viaTitan() ? process.env.TITAN_EMAIL : viaSmtp() || sendAsAlias ? familyAddress : process.env.IMPROVMX_SMTP_USER;
     const signature = `\n\n${staff.full_name || "The team"}\n${fromName}`;
     // On a reply or forward the signature goes above the quoted email, like Outlook.
     const raw = String(text).replace(/\s+$/, "");
@@ -326,7 +353,7 @@ async function sendHandler(req, res, state) {
       attachments: files,
     };
 
-    state.stage = viaTitan() ? "handing the email to the mail server (Titan)" : "handing the email to the mail server (ImprovMX)";
+    state.stage = viaTitan() ? "handing the email to the mail server (Titan)" : viaSmtp() ? "handing the email to the mail server (SMTP)" : "handing the email to the mail server (ImprovMX)";
     const info = await deliver(message, state);
     // The copy for Titan's Sent folder has no tracking image (opening it there is not a school open).
     const titanDone = copyToTitan({ ...message, html }, state);
@@ -400,7 +427,7 @@ async function sendHandler(req, res, state) {
         : /550|5\.1\.9|not correctly configured/i.test(msg)
         ? "The email server refused it (domain not verified for sending). Check the DKIM/SPF records on ImprovMX."
         : /\b535\b|EAUTH|invalid login|authentication/i.test(`${err?.code} ${msg}`)
-        ? "The email server login failed. Check TITAN_EMAIL / TITAN_PASSWORD (or IMPROVMX_SMTP_USER / IMPROVMX_SMTP_PASS) on Vercel."
+        ? "The email server login failed. Check the email login variables on Vercel (IMPROVMX_SMTP_USER / IMPROVMX_SMTP_PASS, or SMTP_USER / SMTP_PASS)."
         : "Couldn't send that email.",
       detail,
     });
