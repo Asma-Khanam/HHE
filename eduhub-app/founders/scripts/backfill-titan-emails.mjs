@@ -30,9 +30,11 @@
 //   1. an application address (current or old) anywhere in From/To/Cc/Reply-To/Delivered-To
 //   2. the thread: In-Reply-To / References point at an email already on a family's tab
 //      (or one filed earlier in this same run, so whole chains follow each other)
-//   3. the family's surname in the subject ("Goodburn Family"), only when one family has it
+//   3. a parent's own email address in From/To/Cc (only when exactly one family has that address).
+//      This is what files emails the team sent or received directly in Titan with a parent.
+//   4. the family's surname in the subject ("Goodburn Family"), only when one family has it
 //      (switch off with --no-name-match). These show as "by family name in subject" so you can check them.
-//   4. otherwise: no match (reported; kept only with --keep-unmatched)
+//   5. otherwise: no match (reported; kept only with --keep-unmatched)
 // Spam, Archive and Trash are read too (after addendum 127) and kept as separate folders on the site.
 // Already-filed emails are skipped (same Message-ID, or same family + sender + subject
 // within 10 minutes), so running this twice never duplicates anything.
@@ -109,7 +111,7 @@ const ist = (d) => new Date(d.getTime() + 5.5 * 3600_000).toISOString().replace(
 // ---------------------------------------------------------------- what Supabase already has
 console.log("Reading Supabase...");
 const families = await sbGetAll("families?select=id,application_alias");
-const parents = await sbGetAll("parents?select=family_id,full_name,application_alias,previous_aliases");
+const parents = await sbGetAll("parents?select=family_id,full_name,email,application_alias,previous_aliases");
 const aliasToFamily = new Map();
 const names = new Map();
 for (const f of families) if (f.application_alias) aliasToFamily.set(f.application_alias.toLowerCase(), f.id);
@@ -119,6 +121,15 @@ for (const p of parents) {
   names.set(p.family_id, [...(names.get(p.family_id) || []), (p.full_name || "").trim()].filter(Boolean));
 }
 const famName = (id) => (names.get(id) || []).join(" & ") || id.slice(0, 8);
+
+// A parent's real email address -> the family (only kept when exactly one family has it).
+const parentEmailTo = new Map();
+for (const p of parents) {
+  const e = String(p.email || "").trim().toLowerCase();
+  if (!e || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) || OWN_DOMAIN.test(e)) continue;
+  if (!parentEmailTo.has(e)) parentEmailTo.set(e, new Set());
+  parentEmailTo.get(e).add(p.family_id);
+}
 
 // Surname -> family, for emails that name the family in the subject ("Goodburn Family",
 // "Re: Teddy Goodburn Enquiry"). Only used when ONE family has that surname.
@@ -276,6 +287,20 @@ function threadFamilies(parsed) {
   return found;
 }
 
+function parentEmailFamilies(parsed) {
+  const addrs = [parsed.from, parsed.to, parsed.cc, parsed.replyTo]
+    .flatMap((h) => (Array.isArray(h) ? h : h ? [h] : []))
+    .flatMap((h) => h.value || [])
+    .map((a) => String(a.address || "").toLowerCase())
+    .filter(Boolean);
+  const found = new Set();
+  for (const a of addrs) {
+    const set = parentEmailTo.get(a);
+    if (set && set.size === 1) found.add([...set][0]);
+  }
+  return found;
+}
+
 function nameFamilies(parsed) {
   const words = String(parsed.subject || "").toLowerCase().replace(/['\u2019]s\b/g, "").replace(/[^a-z\s'-]/g, " ").split(/\s+/).filter(Boolean);
   const found = new Set();
@@ -360,6 +385,10 @@ for (const it of items) {
   if (!fams.size) {
     fams = threadFamilies(p);
     how = "thread";
+  }
+  if (!fams.size && !has("--no-parent-email-match")) {
+    fams = parentEmailFamilies(p);
+    how = "parent's email address";
   }
   if (!fams.size && !has("--no-name-match")) {
     fams = nameFamilies(p);
