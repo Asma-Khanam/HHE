@@ -1,34 +1,34 @@
-// The hand-holding guide (22/12/2026). When a consultant clicks a task and lands on the family
-// page, this walks them through it with a small coach mark that points at the actual thing on
-// the page and moves as they press Next. Each step: plain words, the element to ring (selector,
-// {school} is filled in), and `go` — what to open before the step so the element is there.
+// The hand-holding guide (22/12/2026). It rings the real thing on the page and walks the
+// consultant through with Back / Next, scrolling to the exact school row, then opening the
+// email already written from the database. Each step: words, the element to ring (selector,
+// {school} filled in), `go` (what to open when the step is reached), and `opensEmail` (the
+// Next button opens the ready email box).
 
 const ROW = '[data-tour-school="{school}"]';
-const SEND = ".ec-send";
+const APPS = '[data-tour="ftab-applications"]';
+const EMAILS = '[data-tour="ftab-emails"]';
 
 export function guideFor(step) {
   const G = {
     enquiry: {
       title: "Send the availability email",
       steps: [
-        { text: "This is the school. It hasn't been asked yet whether it has places.", selector: ROW, go: { type: "visits" } },
-        { text: "The email is written for you — it gives the family's dates and asks for tour times. Check it, then press Send.", selector: SEND, go: { type: "enquiryDraft" } },
+        { text: "This is the child and school you need to email. They haven't been asked yet whether there are places.", selector: ROW, go: { type: "visits" } },
+        { text: "Press Next and I'll open the email, already written — you just check it and press Send.", selector: ROW, opensEmail: true },
       ],
     },
     chase: {
       title: "Chase the school",
       steps: [
-        { text: "This is the school. We emailed them but they haven't replied.", selector: ROW, go: { type: "visits" } },
-        { text: "Send them a reminder here, or ring them. Check the email, then press Send.", selector: SEND, go: { type: "enquiryDraft" } },
-        { text: "Once you've chased them, tick this off." },
+        { text: "This is the school. We emailed them but they haven't replied yet.", selector: ROW, go: { type: "visits" } },
+        { text: "Press Next to open a reminder email, ready to send. Or ring them.", selector: ROW, opensEmail: true },
       ],
     },
     escalate: {
       title: "Call the school",
       steps: [
-        { text: "This is the school. It still hasn't replied after 5 working days.", selector: ROW, go: { type: "visits" } },
-        { text: "Ring them. If they can't help, ask the family if they'd like another school. You can also send one more email — check it and press Send.", selector: SEND, go: { type: "enquiryDraft" } },
-        { text: "Once you've chased them, tick this off." },
+        { text: "This school still hasn't replied after 5 working days. Ring them if you can.", selector: ROW, go: { type: "visits" } },
+        { text: "Press Next to open one more email, ready to send.", selector: ROW, opensEmail: true },
       ],
     },
     reply: {
@@ -69,21 +69,21 @@ export function guideFor(step) {
     offer_place: {
       title: "A place was offered",
       steps: [
-        { text: "A place was offered. This is the Applications tab.", selector: '[data-tour="ftab-applications"]', go: { type: "tab", tab: "applications" } },
-        { text: "Check with the family, then accept or decline the place here." },
+        { text: "A place was offered. This is the Applications tab.", selector: APPS, go: { type: "tab", tab: "applications" } },
+        { text: "Open the application, then accept or decline the place with the family." },
       ],
     },
     assessment_dates: {
       title: "Set the assessment date",
       steps: [
-        { text: "The school sent assessment dates. This is the Applications tab.", selector: '[data-tour="ftab-applications"]', go: { type: "tab", tab: "applications" } },
+        { text: "Assessment dates came in. This is the Applications tab.", selector: APPS, go: { type: "tab", tab: "applications" } },
         { text: 'Open the application and press "Use this date" on the right one.' },
       ],
     },
     month_checkin: {
       title: "One month check-in",
       steps: [
-        { text: "It's one month since the child started. This is the Emails tab.", selector: '[data-tour="ftab-emails"]', go: { type: "emails" } },
+        { text: "It's a month since the child started. This is the Emails tab.", selector: EMAILS, go: { type: "emails" } },
         { text: "Send the family a short email to see how they're settling in, then tick this off." },
       ],
     },

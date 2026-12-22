@@ -126,6 +126,7 @@ export default function SchoolShortlistPanel({
   visit,
   currentSchools,
   autoDraft,
+  onGuideEmail,
 }) {
   const [rows, setRows] = useState([]);
   const [livingArea, setLivingArea] = useState("");
@@ -223,9 +224,36 @@ export default function SchoolShortlistPanel({
   // The Tasks-page guide can ask us to open a school's email draft straight away
   // (e.g. "Open the availability email"). It passes { schoolId, kind, n }.
   useEffect(() => {
-    if (!autoDraft || !autoDraft.n || !rows.length || !visit) return;
+    if (!autoDraft || !autoDraft.n || !rows.length || !visit || !onGuideEmail) return;
     const row = rows.find((r) => String(r.school_id) === String(autoDraft.schoolId));
-    if (row) openSchoolDraft(autoDraft.kind || "enquiry", row);
+    if (!row) return;
+    const { email, name } = schoolContactFor(row);
+    const from = visit.family?.dubai_available_from || "";
+    const to = visit.family?.dubai_available_until || "";
+    const draft = enquiryEmail({
+      option: from && to ? "option_1" : "option_2",
+      familyName: visit.familyName,
+      children: children.map((c, i) => ({ name: displayNameForChild(c, i), year: c.year_group_applying_for || "", record: c })),
+      from,
+      to,
+      blocked,
+      contactName: name,
+      schoolName: row.school?.name || "the school",
+      consultant: visit.composerCtx?.staffName,
+      plannedMoveDate: visit.family?.planned_move_date || "",
+    });
+    onGuideEmail({
+      rowId: row.id,
+      option: from && to ? "option_1" : "option_2",
+      schoolName: row.school?.name || "the school",
+      initial: { mode: "draft", to: email ? [email] : [], subject: draft.subject, text: draft.text },
+      childLines: visit.composerCtx?.childLines || [],
+      staffName: visit.composerCtx?.staffName,
+      familyAddress: visit.composerCtx?.familyAddress,
+      familyName: visit.familyName,
+      dubaiFrom: from,
+      dubaiUntil: to,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoDraft?.n, rows.length]);
 

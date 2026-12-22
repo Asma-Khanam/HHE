@@ -101,7 +101,7 @@ export default function TaskGuide({ step, school, tab, taskId, onAction }) {
   // Place the little card under the ringed element, or above if it's low on screen; else bottom-right.
   const vh = typeof window !== "undefined" ? window.innerHeight : 800;
   const vw = typeof window !== "undefined" ? window.innerWidth : 1000;
-  let tipStyle = { right: 20, bottom: 20 };
+  let tipStyle = { top: 18, left: "50%", transform: "translateX(-50%)" };
   if (rect) {
     const below = rect.top + rect.height + 150 < vh;
     const top = below ? rect.top + rect.height + 12 : Math.max(12, rect.top - 150);

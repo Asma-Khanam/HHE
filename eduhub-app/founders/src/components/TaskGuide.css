@@ -46,3 +46,10 @@
 .tg-fab:hover { background: var(--hh-cream); }
 .tg-done { display: flex; align-items: center; gap: 9px; right: 20px; bottom: 20px; width: auto; font-size: 0.95rem; font-weight: 500; color: var(--hh-ink); border-color: var(--hh-good); }
 .tg-done span { background: var(--hh-good); color: #fff; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem; }
+
+/* The ready-made email the guide opens, centred so it reads as "a new email opened". */
+.guide-email-scrim { position: fixed; inset: 0; background: rgba(42, 17, 25, 0.5); z-index: 1300; display: flex; align-items: flex-start; justify-content: center; padding: 28px 16px; overflow-y: auto; }
+.guide-email-box { width: min(680px, 100%); background: var(--hh-white); border-radius: 14px; box-shadow: 0 24px 60px rgba(83, 1, 38, 0.35); overflow: hidden; }
+.guide-email-head { background: var(--hh-cream); padding: 14px 18px; display: flex; flex-direction: column; gap: 3px; border-bottom: 1px solid rgba(83, 1, 38, 0.1); }
+.guide-email-head strong { font-family: var(--hh-font-heading); color: var(--hh-burgundy); font-size: 1.05rem; }
+.guide-email-head span { font-size: 0.9rem; color: var(--hh-ink); opacity: 0.8; }

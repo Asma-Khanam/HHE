@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
-import { getFamilyDetail, getCurrentStaff, shortId, friendlyError, touchFamilyActivity, getFamilyStages, listBlockedTimes, listFamilyActionRows } from "../lib/staffData";
+import { Link, useParams, useSearchParams, useNavigate } from "react-router-dom";
+import { getFamilyDetail, getCurrentStaff, shortId, friendlyError, touchFamilyActivity, getFamilyStages, listBlockedTimes, listFamilyActionRows, setTaskDone, updateShortlistTour } from "../lib/staffData";
 import { computeFamilyActions } from "../lib/familyActions";
 import { getMissingItems, getOutstandingDocuments, displayNameForChild } from "../lib/completeness";
 import { householdAddress } from "../lib/address";
@@ -12,6 +12,7 @@ import SchoolShortlistPanel from "../components/SchoolShortlistPanel";
 import SchoolEnquiryDrafts from "../components/SchoolEnquiryDrafts";
 import TasksPanel from "../components/TasksPanel";
 import TaskGuide from "../components/TaskGuide";
+import EmailComposer from "../components/EmailComposer";
 import DocumentVaultPanel from "../components/DocumentVaultPanel";
 import ActivityFeed from "../components/ActivityFeed";
 import PaymentsPanel from "../components/PaymentsPanel";
@@ -500,6 +501,7 @@ const FAMILY_DETAIL_TAB_KEYS = [
 export default function FamilyDetailPage() {
   const { familyId } = useParams();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [detail, setDetail] = useState(null);
   const [error, setError] = useState("");
   const [currentStaffName, setCurrentStaffName] = useState("");
@@ -551,6 +553,21 @@ export default function FamilyDetailPage() {
   // The Tasks-page guide asks us to move the page: open a school's row, open the
   // availability email already written, or jump to a tab.
   const [visitsAutoDraft, setVisitsAutoDraft] = useState(null);
+  const [guideEmail, setGuideEmail] = useState(null);
+  async function handleGuideEmailSent() {
+    const g = guideEmail;
+    setGuideEmail(null);
+    if (g?.rowId) {
+      try {
+        await updateShortlistTour(g.rowId, { enquiry_sent_at: new Date().toISOString(), enquiry_type: g.option, enquiry_skipped_at: null });
+      } catch { /* the email still sent; it just could not be flagged */ }
+    }
+    const t = searchParams.get("task");
+    if (t) {
+      try { await setTaskDone(t, true); } catch { /* they can tick it on the Tasks page */ }
+    }
+    navigate("/staff/today");
+  }
   function handleGuideAction(go) {
     if (!go) return;
     if (go.type === "enquiryDraft") {
@@ -1144,6 +1161,7 @@ export default function FamilyDetailPage() {
             }}
             focusSchoolId={focusSchoolId}
             autoDraft={visitsAutoDraft}
+            onGuideEmail={setGuideEmail}
             visit={{
               family,
               familyName: displayName,
@@ -1287,6 +1305,29 @@ export default function FamilyDetailPage() {
             billTo={(namedParents[0] || (parents || [])[0])?.full_name || family.family_name || family.name || "Family"}
             onPaymentsChange={(next) => setDetail((d) => (d ? { ...d, payments: next } : d))}
           />
+        </div>
+      )}
+      {guideEmail && (
+        <div className="guide-email-scrim" onMouseDown={() => setGuideEmail(null)}>
+          <div className="guide-email-box" onMouseDown={(e) => e.stopPropagation()}>
+            <div className="guide-email-head">
+              <strong>Email to {guideEmail.schoolName}</strong>
+              <span>It's written for you. Check it, then press Send — the task ticks off by itself.</span>
+            </div>
+            <EmailComposer
+              familyId={family.id}
+              familyName={guideEmail.familyName}
+              childLines={guideEmail.childLines}
+              staffName={guideEmail.staffName}
+              familyAddress={guideEmail.familyAddress}
+              childRows={children}
+              dubaiFrom={guideEmail.dubaiFrom}
+              dubaiUntil={guideEmail.dubaiUntil}
+              initial={guideEmail.initial}
+              onSent={handleGuideEmailSent}
+              onClose={() => setGuideEmail(null)}
+            />
+          </div>
         </div>
       )}
       <TaskGuide
