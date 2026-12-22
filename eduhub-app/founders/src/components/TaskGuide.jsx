@@ -3,9 +3,10 @@ import { guideFor } from "../lib/taskGuide";
 import { setTaskDone } from "../lib/staffData";
 import "./TaskGuide.css";
 
-// A small coach mark (22/12/2026). It rings the real thing on the page and walks the consultant
-// through it with Back / Next, moving the page itself as they go (opens the row, opens the email).
-// Plays by itself the first time for each kind of task; after that it's a little "Show me how" button.
+// A small, fixed coach card (22/12/2026). It walks the consultant through a task with Back / Next.
+// On an email task, Next opens the email already written (the family page renders it); they check it
+// and press Send, and the task ticks off by itself. The highlight ring is best effort and never
+// moves the card, so the card is always readable at the bottom and the flow never breaks.
 
 const seenKey = (step) => "hh_guide_seen_" + step;
 const seen = (step) => {
@@ -32,15 +33,15 @@ export default function TaskGuide({ step, school, tab, taskId, onAction }) {
   const steps = guide ? guide.steps : [];
   const stepObj = steps[i];
 
-  // On each step: open what it needs, then find and ring the element.
+  // On each step: open the tab it needs, then try (best effort) to ring the element.
   useEffect(() => {
     if (!open || !stepObj) return undefined;
     setRect(null);
     if (stepObj.go && onAction) onAction({ ...stepObj.go, school, tab });
-    const sel = stepObj.selector ? stepObj.selector.replace("{school}", school || "") : null;
+    const sel = stepObj.highlight ? stepObj.highlight.replace("{school}", school || "") : null;
     if (!sel) return undefined;
     let tries = 0;
-    const measure = () => {
+    const find = () => {
       const el = document.querySelector(sel);
       if (!el) return false;
       el.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -50,7 +51,7 @@ export default function TaskGuide({ step, school, tab, taskId, onAction }) {
     };
     timer.current = setInterval(() => {
       tries += 1;
-      if (measure() || tries > 25) clearInterval(timer.current);
+      if (find() || tries > 25) clearInterval(timer.current);
     }, 120);
     const onMove = () => {
       const el = document.querySelector(sel);
@@ -73,19 +74,31 @@ export default function TaskGuide({ step, school, tab, taskId, onAction }) {
   const last = i >= steps.length - 1;
 
   function close() { markSeen(step); setOpen(false); setI(0); setRect(null); }
-  async function finish() {
+
+  function onPrimary() {
+    // The email step: open the ready-made email and step aside.
+    if (stepObj.opensEmail) {
+      if (onAction) onAction({ type: "enquiryDraft", school, tab });
+      close();
+      return;
+    }
+    if (!last) { setI(i + 1); return; }
+    // Last step with a real task: tick it off and go back to Tasks.
     if (taskId) {
       setBusy(true);
-      try {
-        await setTaskDone(taskId, true);
-        setDone(true);
-        markSeen(step);
-        setTimeout(() => window.location.assign("/staff/today"), 900);
-        return;
-      } catch { /* fall through to close */ } finally { setBusy(false); }
+      setTaskDone(taskId, true)
+        .then(() => {
+          setDone(true);
+          markSeen(step);
+          setTimeout(() => window.location.assign("/staff/today"), 900);
+        })
+        .catch(() => { setBusy(false); close(); });
+      return;
     }
     close();
   }
+
+  const label = stepObj.opensEmail ? "Open the email" : last ? (taskId ? "Mark done" : "Done") : "Next";
 
   if (!open) {
     return (
@@ -98,21 +111,10 @@ export default function TaskGuide({ step, school, tab, taskId, onAction }) {
     return <div className="tg-tip tg-done" role="status"><span aria-hidden="true">✓</span> Done. Back to your tasks…</div>;
   }
 
-  // Place the little card under the ringed element, or above if it's low on screen; else bottom-right.
-  const vh = typeof window !== "undefined" ? window.innerHeight : 800;
-  const vw = typeof window !== "undefined" ? window.innerWidth : 1000;
-  let tipStyle = { top: 18, left: "50%", transform: "translateX(-50%)" };
-  if (rect) {
-    const below = rect.top + rect.height + 150 < vh;
-    const top = below ? rect.top + rect.height + 12 : Math.max(12, rect.top - 150);
-    const left = Math.min(Math.max(12, rect.left), vw - 312);
-    tipStyle = { top, left };
-  }
-
   return (
     <>
       {rect && <div className="tg-ring" style={{ top: rect.top - 6, left: rect.left - 6, width: rect.width + 12, height: rect.height + 12 }} aria-hidden="true" />}
-      <div className="tg-tip" style={tipStyle} role="dialog" aria-label={guide.title}>
+      <div className="tg-tip" role="dialog" aria-label={guide.title}>
         <div className="tg-tip-head">
           <span className="tg-tip-title">{guide.title}</span>
           <button type="button" className="tg-x" onClick={close} aria-label="Close">✕</button>
@@ -126,11 +128,7 @@ export default function TaskGuide({ step, school, tab, taskId, onAction }) {
             ) : (
               <button type="button" className="tg-back" onClick={close}>Skip</button>
             )}
-            {last ? (
-              <button type="button" className="tg-next" onClick={finish} disabled={busy}>{taskId ? "Mark done" : "Done"}</button>
-            ) : (
-              <button type="button" className="tg-next" onClick={() => setI(i + 1)}>Next</button>
-            )}
+            <button type="button" className="tg-next" onClick={onPrimary} disabled={busy}>{label}</button>
           </div>
         </div>
       </div>

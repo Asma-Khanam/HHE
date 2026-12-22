@@ -11,6 +11,9 @@
 }
 .tg-tip {
   position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
   width: 300px;
   max-width: calc(100vw - 24px);
   background: var(--hh-white);
@@ -44,7 +47,7 @@
 }
 .tg-fab span { background: var(--hh-burgundy); color: var(--hh-white); width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; }
 .tg-fab:hover { background: var(--hh-cream); }
-.tg-done { display: flex; align-items: center; gap: 9px; right: 20px; bottom: 20px; width: auto; font-size: 0.95rem; font-weight: 500; color: var(--hh-ink); border-color: var(--hh-good); }
+.tg-done { display: flex; align-items: center; gap: 9px; width: auto; font-size: 0.95rem; font-weight: 500; color: var(--hh-ink); border-color: var(--hh-good); }
 .tg-done span { background: var(--hh-good); color: #fff; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem; }
 
 /* The ready-made email the guide opens, centred so it reads as "a new email opened". */
