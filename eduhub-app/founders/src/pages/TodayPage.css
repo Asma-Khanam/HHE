@@ -859,3 +859,29 @@ a.tk-card-title:hover { text-decoration: underline; color: var(--hh-burgundy); }
 
 /* Fee total + day note */
 .today-fee-total { background: var(--hh-cream); border-radius: 10px; padding: 10px 14px; display: inline-block; }
+
+/* ===== Rectangular segmented tabs (match the Accounting tab bar) ===== */
+.today-tabs { display: inline-flex; align-items: center; gap: 2px; padding: 4px; background: rgba(83, 1, 38, 0.06); border: none; border-radius: 10px; box-shadow: none; max-width: 100%; overflow-x: auto; }
+.today-tab { flex: 0 0 auto; background: none; border: none; border-radius: 7px; font-family: var(--hh-font-heading); font-size: 0.9rem; font-weight: 500; color: var(--hh-ink); opacity: 0.6; padding: 9px 18px; min-height: 40px; white-space: nowrap; transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease; }
+.today-tab:hover { opacity: 0.9; background: none; }
+.today-tab.is-on { opacity: 1; background: var(--hh-white); color: var(--hh-burgundy); font-weight: 600; box-shadow: 0 1px 4px rgba(83, 1, 38, 0.18); }
+.today-tab-count { font-size: 0.74rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: rgba(83, 1, 38, 0.08); color: var(--hh-ink); opacity: 0.85; }
+.today-tab.is-on .today-tab-count { background: rgba(83, 1, 38, 0.1); color: var(--hh-burgundy); opacity: 1; }
+
+/* ===== Timeline: a date ruler like a Gantt view ===== */
+.tk-timeline { gap: 0; border: 1px solid rgba(83, 1, 38, 0.08); border-radius: 14px; background: var(--hh-white); padding: 0; overflow-x: auto; }
+.tk-timeline .tk-tl-col { flex: 0 0 150px; background: none; border: none; border-left: 1px solid rgba(83, 1, 38, 0.07); border-radius: 0; box-shadow: none; padding: 0 8px 14px; }
+.tk-timeline .tk-tl-col:first-child { border-left: none; }
+.tk-timeline .tk-tl-col.is-today { background: rgba(184, 154, 90, 0.07); box-shadow: none; border-left: 2px solid #c4602a; }
+.tk-tl-head { position: sticky; top: 0; background: var(--hh-cream); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 0 8px; margin: 0 -8px 10px; border-bottom: 1px solid rgba(83, 1, 38, 0.08); }
+.tk-tl-wd { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--hh-ink); opacity: 0.55; }
+.tk-tl-date { font-family: var(--hh-font-heading); font-size: 1.25rem; font-weight: 600; color: var(--hh-ink); width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+.tk-tl-date.is-today { background: #c4602a; color: var(--hh-white); }
+.tk-tl-late-n { font-family: var(--hh-font-heading); font-size: 1.25rem; font-weight: 600; color: #b8632a; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; }
+.tk-tl-col.is-late .tk-tl-head, .tk-tl-col:last-child .tk-tl-head { background: var(--hh-cream); }
+.tk-tl-col.is-late { flex-basis: 170px; }
+.tk-tl-empty { min-height: 2px; margin: 0; }
+.tk-timeline .tk-card { box-shadow: 0 1px 3px rgba(83, 1, 38, 0.08); margin-bottom: 8px; }
+.tk-timeline .tk-card-do { display: none; }
+.tk-timeline .tk-card-title { font-size: 0.85rem; }
+.tk-timeline .tk-card-meta { font-size: 0.72rem; padding-left: 30px; }

@@ -305,7 +305,6 @@ export default function TodayPage() {
   const timelineLate = items.filter((i) => i.group === "late");
   const timelineOf = (iso) => items.filter((i) => i.group !== "late" && i.due === iso);
   const timelineBeyond = items.filter((i) => i.group !== "late" && ((i.due && i.due > days14[13]) || !i.due));
-  const dayLabel = (iso, i) => (i === 0 ? "Today" : i === 1 ? "Tomorrow" : new Date(iso + "T00:00:00").toLocaleDateString(undefined, { weekday: "short" })) + " · " + shortDate(iso);
 
   return (
     <div className="today-page tasks-page">
@@ -391,22 +390,33 @@ export default function TodayPage() {
             <div className="tk-timeline">
               {timelineLate.length > 0 && (
                 <div className="tk-tl-col is-late">
-                  <div className="tk-col-head">Late <span className="tk-col-count">{timelineLate.length}</span></div>
+                  <div className="tk-tl-head">
+                    <span className="tk-tl-wd">Overdue</span>
+                    <span className="tk-tl-late-n">{timelineLate.length}</span>
+                  </div>
                   <div className="tk-col-body">{timelineLate.map(renderCard)}</div>
                 </div>
               )}
-              {days14.map((iso, i) => {
+              {days14.map((iso) => {
+                const d = new Date(iso + "T00:00:00");
                 const cards = timelineOf(iso);
+                const isToday = iso === today;
                 return (
-                  <div key={iso} className={"tk-tl-col" + (iso === today ? " is-today" : "") + (iso === day ? " is-sel" : "")}>
-                    <div className="tk-col-head">{dayLabel(iso, i)} <span className="tk-col-count">{cards.length}</span></div>
-                    <div className="tk-col-body">{cards.length === 0 ? <p className="tk-col-empty">—</p> : cards.map(renderCard)}</div>
+                  <div key={iso} className={"tk-tl-col" + (isToday ? " is-today" : "") + (iso === day ? " is-sel" : "")}>
+                    <div className="tk-tl-head">
+                      <span className="tk-tl-wd">{d.toLocaleDateString(undefined, { weekday: "short" })}</span>
+                      <span className={"tk-tl-date" + (isToday ? " is-today" : "")}>{d.getDate()}</span>
+                    </div>
+                    <div className="tk-col-body">{cards.length === 0 ? <p className="tk-tl-empty" aria-hidden="true" /> : cards.map(renderCard)}</div>
                   </div>
                 );
               })}
               {timelineBeyond.length > 0 && (
                 <div className="tk-tl-col">
-                  <div className="tk-col-head">Later <span className="tk-col-count">{timelineBeyond.length}</span></div>
+                  <div className="tk-tl-head">
+                    <span className="tk-tl-wd">Later</span>
+                    <span className="tk-tl-late-n">{timelineBeyond.length}</span>
+                  </div>
                   <div className="tk-col-body">{timelineBeyond.map(renderCard)}</div>
                 </div>
               )}
