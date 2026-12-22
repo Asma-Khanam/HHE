@@ -20,6 +20,7 @@ export function taskPath(task) {
   if (task.link_tab) q.set("tab", task.link_tab);
   if (task.link_school_id) q.set("school", task.link_school_id);
   if (task.link_step) q.set("step", task.link_step);
+  if (task.id && !String(task.id).startsWith("act:")) q.set("task", task.id);
   const s = q.toString();
   return `/staff/families/${task.family_id}` + (s ? `?${s}` : "");
 }

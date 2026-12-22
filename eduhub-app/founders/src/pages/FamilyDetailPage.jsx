@@ -11,6 +11,7 @@ import ApplicationsPanel from "../components/ApplicationsPanel";
 import SchoolShortlistPanel from "../components/SchoolShortlistPanel";
 import SchoolEnquiryDrafts from "../components/SchoolEnquiryDrafts";
 import TasksPanel from "../components/TasksPanel";
+import TaskGuide from "../components/TaskGuide";
 import DocumentVaultPanel from "../components/DocumentVaultPanel";
 import ActivityFeed from "../components/ActivityFeed";
 import PaymentsPanel from "../components/PaymentsPanel";
@@ -1269,6 +1270,11 @@ export default function FamilyDetailPage() {
           />
         </div>
       )}
+      <TaskGuide
+        step={searchParams.get("step")}
+        tab={searchParams.get("tab") === "invoices" ? "accounting" : searchParams.get("tab")}
+        taskId={searchParams.get("task")}
+      />
     </div>
   );
 }
