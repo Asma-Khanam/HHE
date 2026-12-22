@@ -395,9 +395,9 @@ export default function TodayPage() {
         <section className="today-card today-tasks">
           {items.length === 0 && <p className="today-clear">All clear. Nothing to do right now.</p>}
           {lateItems.length > 0 && (
-            <Group title="Late" count={lateItems.length} late>
-              <ul className="today-task-list">{lateItems.map(renderRow)}</ul>
-            </Group>
+            <button type="button" className="today-late-strip" onClick={() => pickTab("todo")}>
+              <strong>{lateItems.length} late</strong> and not on a day below. Open the To do tab to see them →
+            </button>
           )}
           {days.map((iso, i) => {
             const rows = dayItems(iso);
