@@ -870,6 +870,7 @@ export default function FamilyDetailPage() {
             role="tab"
             aria-selected={activeTab === key}
             className={"family-detail-tab" + (activeTab === key ? " is-active" : "")}
+            data-tour={"ftab-" + key}
             onClick={() => setActiveTab(key)}
           >
             {label}

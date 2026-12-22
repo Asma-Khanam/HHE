@@ -1634,7 +1634,7 @@ export default function SchoolShortlistPanel({
                 const [nextLabel, nextTone, nextWho] = nextStep(row, child.id);
                 const kidsPlacedHere = placedHere(placed, children, row.school_id, row.school?.name);
                 return (
-                  <div key={row.id} id={"sv-row-" + row.id}>
+                  <div key={row.id} id={"sv-row-" + row.id} data-tour-school={row.school_id}>
                     <div
                       className={"sv-tb" + (open ? " is-sel" : "")}
                       style={{ "--sv-cols": childCols }}

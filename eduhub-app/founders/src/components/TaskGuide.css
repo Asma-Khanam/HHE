@@ -1,113 +1,48 @@
-/* The step-by-step task guide (22/12/2026). A calm card bottom-centre, brand colours,
-   big plain text. Non-blocking, so the consultant can still click the real buttons. */
-.tg-card {
+/* The hand-holding coach mark (22/12/2026). Small, brand colours, non-blocking so the
+   consultant can still click the real button it points at. */
+.tg-ring {
   position: fixed;
-  left: 50%;
-  bottom: 24px;
-  transform: translateX(-50%);
-  width: min(520px, calc(100vw - 32px));
+  border: 3px solid var(--hh-gold);
+  border-radius: 10px;
+  box-shadow: 0 0 0 9999px rgba(42, 17, 25, 0.35);
+  pointer-events: none;
+  z-index: 1190;
+  transition: top 0.15s ease, left 0.15s ease, width 0.15s ease, height 0.15s ease;
+}
+.tg-tip {
+  position: fixed;
+  width: 300px;
+  max-width: calc(100vw - 24px);
   background: var(--hh-white);
-  border: 2px solid var(--hh-gold);
-  border-radius: 16px;
-  box-shadow: 0 18px 50px rgba(83, 1, 38, 0.28);
-  padding: 20px 22px 18px;
+  border: 1px solid rgba(83, 1, 38, 0.15);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(83, 1, 38, 0.28);
+  padding: 13px 14px 11px;
   z-index: 1200;
   font-family: var(--hh-font-body);
 }
-.tg-x {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  background: none;
-  border: none;
-  font-size: 1rem;
-  color: var(--hh-ink);
-  opacity: 0.5;
-  cursor: pointer;
-  width: 32px;
-  height: 32px;
-}
+.tg-tip-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.tg-tip-title { font-family: var(--hh-font-heading); font-weight: 600; font-size: 0.92rem; color: var(--hh-burgundy); }
+.tg-x { background: none; border: none; font-size: 0.85rem; color: var(--hh-ink); opacity: 0.5; cursor: pointer; padding: 2px 4px; line-height: 1; }
 .tg-x:hover { opacity: 1; }
-.tg-head {
-  font-family: var(--hh-font-heading);
-  font-weight: 600;
-  font-size: 1.2rem;
-  color: var(--hh-burgundy);
-  margin: 0 20px 12px 0;
-}
-.tg-step { display: flex; gap: 14px; align-items: flex-start; }
-.tg-num {
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--hh-burgundy);
-  color: var(--hh-white);
-  font-weight: 700;
-  font-size: 1.05rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.tg-text { margin: 3px 0 0; font-size: 1.12rem; line-height: 1.5; color: var(--hh-ink); }
-.tg-dots { display: flex; gap: 7px; justify-content: center; margin: 16px 0 14px; }
-.tg-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(83, 1, 38, 0.18); }
-.tg-dot.is-on { background: var(--hh-gold); }
-.tg-foot { display: flex; justify-content: space-between; gap: 12px; }
-.tg-back {
-  background: none;
-  border: none;
-  font-size: 1rem;
-  font-weight: 500;
-  color: var(--hh-burgundy);
-  opacity: 0.8;
-  cursor: pointer;
-  min-height: 48px;
-  padding: 0 10px;
-}
+.tg-tip-text { margin: 0 0 11px; font-size: 0.95rem; line-height: 1.45; color: var(--hh-ink); }
+.tg-tip-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tg-step-of { font-size: 0.75rem; color: var(--hh-ink); opacity: 0.5; }
+.tg-btns { display: flex; gap: 8px; }
+.tg-back { background: none; border: none; font-size: 0.9rem; font-weight: 500; color: var(--hh-burgundy); opacity: 0.8; cursor: pointer; padding: 7px 8px; min-height: 38px; }
 .tg-back:hover { opacity: 1; text-decoration: underline; }
-.tg-next {
-  background: var(--hh-burgundy);
-  color: var(--hh-white);
-  border: none;
-  border-radius: 12px;
-  font-size: 1.05rem;
-  font-weight: 600;
-  min-height: 48px;
-  padding: 12px 26px;
-  cursor: pointer;
-}
+.tg-next { background: var(--hh-burgundy); color: var(--hh-white); border: none; border-radius: 9px; font-size: 0.92rem; font-weight: 600; padding: 8px 18px; min-height: 38px; cursor: pointer; }
 .tg-next:hover { background: var(--hh-burgundy-light); }
 .tg-next:disabled { opacity: 0.6; cursor: default; }
 .tg-fab {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  transform: translateX(-50%);
-  background: var(--hh-white);
-  color: var(--hh-burgundy);
-  border: 2px solid var(--hh-gold);
-  border-radius: 999px;
-  font-family: var(--hh-font-body);
-  font-size: 1rem;
-  font-weight: 600;
-  min-height: 48px;
-  padding: 10px 22px;
-  box-shadow: 0 10px 30px rgba(83, 1, 38, 0.2);
-  cursor: pointer;
-  z-index: 1200;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  position: fixed; left: 20px; bottom: 20px;
+  background: var(--hh-white); color: var(--hh-burgundy);
+  border: 1px solid var(--hh-gold); border-radius: 999px;
+  font-family: var(--hh-font-body); font-size: 0.88rem; font-weight: 600;
+  min-height: 40px; padding: 8px 16px; box-shadow: 0 8px 22px rgba(83, 1, 38, 0.18);
+  cursor: pointer; z-index: 1200; display: inline-flex; align-items: center; gap: 7px;
 }
-.tg-fab span { background: var(--hh-burgundy); color: var(--hh-white); width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem; }
+.tg-fab span { background: var(--hh-burgundy); color: var(--hh-white); width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; }
 .tg-fab:hover { background: var(--hh-cream); }
-.tg-done { display: flex; gap: 14px; align-items: center; border-color: var(--hh-good); }
-.tg-done-tick { width: 40px; height: 40px; border-radius: 50%; background: var(--hh-good); color: #fff; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; }
-.tg-done-text { font-size: 1.1rem; font-weight: 500; color: var(--hh-ink); }
-
-@media (max-width: 560px) {
-  .tg-card { bottom: 12px; padding: 18px; }
-  .tg-head { font-size: 1.1rem; }
-  .tg-text { font-size: 1.05rem; }
-}
+.tg-done { display: flex; align-items: center; gap: 9px; right: 20px; bottom: 20px; width: auto; font-size: 0.95rem; font-weight: 500; color: var(--hh-ink); border-color: var(--hh-good); }
+.tg-done span { background: var(--hh-good); color: #fff; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem; }
