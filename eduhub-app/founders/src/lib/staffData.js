@@ -3311,18 +3311,30 @@ export async function listFamilyActionRows(familyId) {
     .eq("status", "offer");
   if (familyId) offerQ = offerQ.eq("child.family_id", familyId);
   // Addendum 145 adds tour_shared_at / tour2_shared_at; older databases fall back without them.
+  // Addendum 168 adds the family's answer to each tour; without it we fall back to 145's columns.
   const shortlistRows = async () => {
+    const withAnswers = await shortlistQuery(
+      base + ", tour_shared_at, tour2_shared_at, tour_family_response, tour_family_note, tour2_family_response, tour2_family_note"
+    );
+    if (!withAnswers.error) return withAnswers.data || [];
     const withShared = await shortlistQuery(base + ", tour_shared_at, tour2_shared_at");
     if (!withShared.error) return withShared.data || [];
     const plain = await shortlistQuery(base);
     return plain.error ? [] : plain.data || [];
   };
-  const [rows, suggestions, offers] = await Promise.all([
+  // Which children each school said "no places" to, so a school with no places for any child
+  // can drop out of the task list (nothing left to do there).
+  let childStatusQ = supabase.from("school_shortlist_child_status").select("shortlist_id, child_id, availability_status");
+  let kidsQ = supabase.from("children").select("id, family_id");
+  if (familyId) kidsQ = kidsQ.eq("family_id", familyId);
+  const [rows, suggestions, offers, childStatus, children] = await Promise.all([
     shortlistRows(),
     suggQ.then((r) => (r.error ? [] : r.data || [])),
     offerQ.then((r) => (r.error ? [] : r.data || [])),
+    childStatusQ.then((r) => (r.error ? [] : r.data || [])),
+    kidsQ.then((r) => (r.error ? [] : r.data || [])),
   ]);
-  return { rows, suggestions, offers };
+  return { rows, suggestions, offers, childStatus, children };
 }
 
 // ---------------------------------------------------------------------------

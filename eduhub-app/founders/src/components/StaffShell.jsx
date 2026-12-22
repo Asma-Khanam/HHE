@@ -102,7 +102,7 @@ export default function StaffShell() {
 
         <nav className="staff-sidebar-nav">
           <NavLink to="/staff/today" className={({ isActive }) => "staff-nav-item" + (isActive ? " is-active" : "")}>
-            Today
+            Tasks
           </NavLink>
           <NavLink to="/staff/dashboard" className={({ isActive }) => "staff-nav-item" + (isActive ? " is-active" : "")}>
             Dashboard

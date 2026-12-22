@@ -743,3 +743,7 @@ a.today-task-text { color: inherit; text-decoration: none; display: block; }
 .today-clear { margin: 8px 0; font-size: 1.05rem; color: var(--hh-ink); opacity: 0.7; }
 .today-foot-links { display: flex; gap: 18px; padding: 0 4px; }
 .today-foot-links .today-link-btn { font-size: 0.95rem; }
+.today-day-empty { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; padding: 10px 2px; font-size: 0.98rem; color: var(--hh-ink); border-top: 1px solid rgba(83, 1, 38, 0.08); }
+.today-day-empty strong { color: var(--hh-burgundy); font-weight: 600; }
+.today-day-empty span { opacity: 0.5; }
+.today-fee-total { margin: 2px 0 8px; font-size: 1.05rem; font-weight: 600; color: var(--hh-burgundy); }
