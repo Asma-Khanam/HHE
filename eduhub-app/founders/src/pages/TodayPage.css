@@ -727,3 +727,19 @@
 .today-tasks .today-check.is-done:hover { background: #245640; border-color: #245640; }
 .today-task.is-done .today-task-title { opacity: 0.7; text-decoration: line-through; text-decoration-color: rgba(42, 17, 25, 0.35); }
 .today-done-by { color: var(--hh-good); font-weight: 600; }
+
+/* ---- Simple Today (22/12/2026): one list, big plain rows, no owners ---- */
+.today-tasks .today-task-title { font-size: 1.1rem; font-weight: 600; }
+.today-tasks .today-task-state { font-size: 0.98rem; }
+.today-tasks .today-task-meta { font-size: 0.9rem; opacity: 0.8; }
+.today-tasks .today-check { width: 28px; height: 28px; margin-top: 1px; }
+.today-tasks .today-open { font-size: 1rem; padding: 10px 20px; background: var(--hh-burgundy); color: var(--hh-white); }
+.today-tasks .today-open:hover { background: var(--hh-burgundy-light); }
+a.today-task-text { color: inherit; text-decoration: none; display: block; }
+.today-group { margin-top: 4px; margin-bottom: 14px; }
+.today-group-title { font-family: var(--hh-font-heading); font-size: 1.15rem; font-weight: 600; color: var(--hh-burgundy); margin: 6px 0 4px; display: flex; align-items: center; gap: 10px; }
+.today-group-title.is-late { color: #8f3b10; }
+.today-group-count { font-size: 0.8rem; font-weight: 600; padding: 1px 9px; border-radius: 999px; background: rgba(83, 1, 38, 0.08); }
+.today-clear { margin: 8px 0; font-size: 1.05rem; color: var(--hh-ink); opacity: 0.7; }
+.today-foot-links { display: flex; gap: 18px; padding: 0 4px; }
+.today-foot-links .today-link-btn { font-size: 0.95rem; }

@@ -206,7 +206,6 @@ function TaskCreate({ families, staff, me, onClose, onCreated }) {
   const [familyId, setFamilyId] = useState("");
   const [title, setTitle] = useState("");
   const [due, setDue] = useState(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dubai" }));
-  const [who, setWho] = useState(me?.user_id || "");
   const [tab, setTab] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -218,7 +217,7 @@ function TaskCreate({ families, staff, me, onClose, onCreated }) {
     setBusy(true);
     setError("");
     try {
-      const created = await createTask({ familyId, title: title.trim(), dueDate: due, assignedTo: who, linkTab: tab });
+      const created = await createTask({ familyId, title: title.trim(), dueDate: due, linkTab: tab });
       onCreated(created);
     } catch (err) {
       setError(friendlyError(err, "Couldn't add that task."));
@@ -248,20 +247,6 @@ function TaskCreate({ families, staff, me, onClose, onCreated }) {
           <label className="tp-field">
             <span className="tp-label">Due</span>
             <input className="tp-input" type="date" value={due} onChange={(e) => setDue(e.target.value)} />
-          </label>
-          <label className="tp-field">
-            <span className="tp-label">Who does it</span>
-            <select className="tp-select" value={who} onChange={(e) => setWho(e.target.value)}>
-              {me && <option value={me.user_id}>Me</option>}
-              {staff
-                .filter((s) => s.user_id !== me?.user_id)
-                .map((s) => (
-                  <option key={s.user_id} value={s.user_id}>
-                    {s.full_name || s.email}
-                  </option>
-                ))}
-              <option value="">Leave it for anyone to take</option>
-            </select>
           </label>
         </div>
         <label className="tp-field">
