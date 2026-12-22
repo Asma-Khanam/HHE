@@ -813,3 +813,49 @@ a.tk-card-title:hover { text-decoration: underline; color: var(--hh-burgundy); }
   .tasks-side { flex-basis: 100%; position: static; }
   .tcal { max-width: 360px; }
 }
+
+/* ===== Tasks page polish (22/12/2026): warmer, cleaner, more aesthetic ===== */
+.tasks-page .today-header h1 { font-size: 2rem; letter-spacing: -0.01em; }
+.tasks-page .today-subtitle { font-size: 0.95rem; opacity: 0.7; }
+.tasks-page .today-add { border-radius: 999px; box-shadow: 0 2px 8px rgba(83, 1, 38, 0.12); }
+
+/* Segmented tab control */
+.today-tabs { display: inline-flex; gap: 3px; margin: 2px 0 6px; padding: 4px; background: var(--hh-white); border: 1px solid rgba(83, 1, 38, 0.1); border-radius: 999px; box-shadow: 0 1px 4px rgba(83, 1, 38, 0.06); }
+.today-tab { border: none; background: none; border-radius: 999px; padding: 9px 20px; font-size: 0.92rem; font-weight: 600; color: var(--hh-burgundy); display: inline-flex; align-items: center; gap: 8px; min-height: 42px; transition: background var(--hh-transition), color var(--hh-transition); }
+.today-tab:hover { background: rgba(83, 1, 38, 0.06); }
+.today-tab.is-on { background: var(--hh-burgundy); color: var(--hh-white); }
+.today-tab-count { font-size: 0.72rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: rgba(83, 1, 38, 0.1); color: var(--hh-burgundy); }
+.today-tab.is-on .today-tab-count { background: rgba(255, 255, 255, 0.25); color: var(--hh-white); }
+
+/* Board columns: soft cards with a coloured top accent */
+.tk-board, .tk-timeline { gap: 16px; }
+.tk-col, .tk-tl-col { background: linear-gradient(180deg, #fdfaf8, #fbf6f2); border: 1px solid rgba(83, 1, 38, 0.06); border-top: 3px solid var(--hh-gold); border-radius: 16px; padding: 14px 12px 12px; box-shadow: 0 1px 3px rgba(83, 1, 38, 0.05); }
+.tk-col.is-late, .tk-tl-col.is-late { border-top-color: #cf7a3c; background: linear-gradient(180deg, #fdf5ef, #fbefe6); }
+.tk-col.is-done { border-top-color: var(--hh-good); background: linear-gradient(180deg, #f5faf7, #eef6f1); }
+.tk-tl-col.is-today { border-top-color: var(--hh-gold); box-shadow: 0 6px 18px rgba(184, 154, 90, 0.2); }
+.tk-col-head { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--hh-burgundy); opacity: 0.9; display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+.tk-col.is-late .tk-col-head, .tk-tl-col.is-late .tk-col-head { color: #b8632a; }
+.tk-col.is-done .tk-col-head { color: var(--hh-good); }
+.tk-col-count { font-size: 0.72rem; font-weight: 700; letter-spacing: 0; padding: 1px 8px; border-radius: 999px; background: var(--hh-white); color: var(--hh-burgundy); box-shadow: inset 0 0 0 1px rgba(83, 1, 38, 0.08); }
+.tk-col-empty { font-size: 0.82rem; opacity: 0.35; font-style: italic; padding: 6px 2px; }
+
+/* Cards */
+.tk-card { background: var(--hh-white); border: 1px solid rgba(83, 1, 38, 0.07); border-radius: 13px; box-shadow: 0 1px 3px rgba(83, 1, 38, 0.06); padding: 13px 14px 12px; gap: 9px; transition: box-shadow 0.16s ease, transform 0.16s ease; }
+.tk-card:hover { box-shadow: 0 10px 24px rgba(83, 1, 38, 0.13); transform: translateY(-2px); }
+.tk-card .today-check { width: 22px; height: 22px; border: 2px solid rgba(83, 1, 38, 0.4); transition: background var(--hh-transition), border-color var(--hh-transition); }
+.tk-card .today-check:hover { border-color: var(--hh-burgundy); background: rgba(83, 1, 38, 0.06); }
+.tk-card-title { font-size: 0.96rem; font-weight: 600; line-height: 1.38; color: var(--hh-ink); }
+.tk-card-meta { font-size: 0.8rem; opacity: 0.75; padding-left: 32px; }
+.tk-card-do { margin-left: 32px; font-size: 0.82rem; font-weight: 600; padding: 7px 15px; border-radius: 999px; background: var(--hh-burgundy); color: var(--hh-white); box-shadow: 0 1px 4px rgba(83, 1, 38, 0.18); transition: background var(--hh-transition), transform var(--hh-transition); }
+.tk-card-do:hover { background: var(--hh-burgundy-light); transform: translateX(1px); }
+.tk-card.is-done { opacity: 0.9; }
+.tk-card.is-done .today-check.is-done { width: 22px; height: 22px; }
+
+/* Calendar refinements */
+.tcal { border: 1px solid rgba(83, 1, 38, 0.08); border-radius: 16px; box-shadow: 0 4px 16px rgba(83, 1, 38, 0.07); padding: 16px; }
+.tcal-head strong { font-family: var(--hh-font-heading); font-size: 1.05rem; }
+.tcal-day.is-sel { box-shadow: 0 2px 8px rgba(83, 1, 38, 0.25); }
+.tcal-dot { width: 6px; height: 6px; bottom: 5px; }
+
+/* Fee total + day note */
+.today-fee-total { background: var(--hh-cream); border-radius: 10px; padding: 10px 14px; display: inline-block; }
