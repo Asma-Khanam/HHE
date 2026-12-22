@@ -548,6 +548,23 @@ export default function FamilyDetailPage() {
     setFlash({ target: hl || null, n: Date.now() });
   }
   const [flash, setFlash] = useState(() => ({ target: searchParams.get("hl"), n: 0 }));
+  // The Tasks-page guide asks us to move the page: open a school's row, open the
+  // availability email already written, or jump to a tab.
+  const [visitsAutoDraft, setVisitsAutoDraft] = useState(null);
+  function handleGuideAction(go) {
+    if (!go) return;
+    if (go.type === "enquiryDraft") {
+      setFocusSchoolId(go.school || null);
+      setActiveTab("visits");
+      setVisitsAutoDraft({ schoolId: go.school, kind: "enquiry", n: Date.now() });
+    } else if (go.type === "visits") {
+      goToVisits(go.school || null);
+    } else if (go.type === "emails") {
+      setActiveTab("emails");
+    } else if (go.type === "tab") {
+      goToTab(go.tab, go.school, go.hl);
+    }
+  }
   // Scroll to the thing and glow for a few seconds, so nobody has to hunt for it.
   // The tab's data may still be loading, so look for it for up to three seconds.
   useEffect(() => {
@@ -1125,6 +1142,7 @@ export default function FamilyDetailPage() {
               setReviewKey((k) => k + 1);
             }}
             focusSchoolId={focusSchoolId}
+            autoDraft={visitsAutoDraft}
             visit={{
               family,
               familyName: displayName,
@@ -1272,8 +1290,10 @@ export default function FamilyDetailPage() {
       )}
       <TaskGuide
         step={searchParams.get("step")}
+        school={searchParams.get("school")}
         tab={searchParams.get("tab") === "invoices" ? "accounting" : searchParams.get("tab")}
         taskId={searchParams.get("task")}
+        onAction={handleGuideAction}
       />
     </div>
   );

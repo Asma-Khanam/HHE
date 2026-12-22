@@ -125,6 +125,7 @@ export default function SchoolShortlistPanel({
   focusSchoolId,
   visit,
   currentSchools,
+  autoDraft,
 }) {
   const [rows, setRows] = useState([]);
   const [livingArea, setLivingArea] = useState("");
@@ -218,6 +219,15 @@ export default function SchoolShortlistPanel({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusSchoolId, rows.length]);
+
+  // The Tasks-page guide can ask us to open a school's email draft straight away
+  // (e.g. "Open the availability email"). It passes { schoolId, kind, n }.
+  useEffect(() => {
+    if (!autoDraft || !autoDraft.n || !rows.length || !visit) return;
+    const row = rows.find((r) => String(r.school_id) === String(autoDraft.schoolId));
+    if (row) openSchoolDraft(autoDraft.kind || "enquiry", row);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoDraft?.n, rows.length]);
 
   const allApplications = useMemo(() => Object.values(applicationsByChild || {}).flat(), [applicationsByChild]);
 

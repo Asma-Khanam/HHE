@@ -3,11 +3,11 @@ import { guideFor } from "../lib/taskGuide";
 import { setTaskDone } from "../lib/staffData";
 import "./TaskGuide.css";
 
-// A new-app style walkthrough (22/12/2026): when someone clicks a task and lands here,
-// a small card at the bottom says, step by step, what to do, with Next / Skip. It plays
-// by itself the first time for each kind of task, then sits as a "Show me how" button.
-// If it is a real task (not a step that clears itself), the last button ticks it off and
-// goes back to the Tasks page.
+// A new-app style walkthrough (22/12/2026). When someone clicks a task and lands on the family
+// page, a card at the bottom says what to do, step by step. Steps that can take you somewhere
+// (open the school's row, open the email already written) do it when you press the button.
+// It plays by itself the first time for each kind of task, then sits as a "Show me how" button.
+// A real task's last step ticks it off and goes back to the Tasks page.
 
 const seenKey = (step) => "hh_guide_seen_" + step;
 function alreadySeen(step) {
@@ -25,14 +25,13 @@ function markSeen(step) {
   }
 }
 
-export default function TaskGuide({ step, school, tab, taskId }) {
-  const guide = guideFor(step, { school, tab });
+export default function TaskGuide({ step, school, tab, taskId, onAction }) {
+  const guide = guideFor(step);
   const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
 
-  // Play by itself the first time this kind of task is opened.
   useEffect(() => {
     if (guide && !alreadySeen(step)) {
       setI(0);
@@ -43,31 +42,45 @@ export default function TaskGuide({ step, school, tab, taskId }) {
 
   if (!guide) return null;
 
+  const stepObj = guide.steps[i];
   const last = i >= guide.steps.length - 1;
+
+  function run(go) {
+    if (go && onAction) onAction({ ...go, school, tab });
+  }
   function close() {
     markSeen(step);
     setOpen(false);
     setI(0);
   }
-  async function finish() {
+  async function finishAndTick() {
     if (taskId) {
       setBusy(true);
       try {
         await setTaskDone(taskId, true);
         setDone(true);
         markSeen(step);
-        setTimeout(() => {
-          window.location.assign("/staff/today");
-        }, 900);
+        setTimeout(() => window.location.assign("/staff/today"), 900);
         return;
       } catch {
-        // If it will not save, just close; they can still tick it on the Tasks page.
+        /* if it will not save, just close; they can tick it on the Tasks page */
       } finally {
         setBusy(false);
       }
     }
     close();
   }
+  function primary() {
+    if (stepObj.go) {
+      run(stepObj.go);
+      if (last) close();
+      else setI(i + 1);
+      return;
+    }
+    if (last) finishAndTick();
+    else setI(i + 1);
+  }
+  const primaryLabel = stepObj.go ? stepObj.label || "Next" : last ? (taskId ? "Mark this done" : "Got it") : "Next";
 
   if (!open) {
     return (
@@ -76,7 +89,6 @@ export default function TaskGuide({ step, school, tab, taskId }) {
       </button>
     );
   }
-
   if (done) {
     return (
       <div className="tg-card tg-done" role="status">
@@ -92,7 +104,7 @@ export default function TaskGuide({ step, school, tab, taskId }) {
       <div className="tg-head">{guide.title}</div>
       <div className="tg-step">
         <span className="tg-num">{i + 1}</span>
-        <p className="tg-text">{guide.steps[i]}</p>
+        <p className="tg-text">{stepObj.text}</p>
       </div>
       <div className="tg-dots" aria-hidden="true">
         {guide.steps.map((_, n) => (
@@ -101,23 +113,11 @@ export default function TaskGuide({ step, school, tab, taskId }) {
       </div>
       <div className="tg-foot">
         {i > 0 ? (
-          <button type="button" className="tg-back" onClick={() => setI(i - 1)}>
-            Back
-          </button>
+          <button type="button" className="tg-back" onClick={() => setI(i - 1)}>Back</button>
         ) : (
-          <button type="button" className="tg-back" onClick={close}>
-            Skip
-          </button>
+          <button type="button" className="tg-back" onClick={close}>Skip</button>
         )}
-        {last ? (
-          <button type="button" className="tg-next" onClick={finish} disabled={busy}>
-            {taskId ? "Mark this done" : "Got it"}
-          </button>
-        ) : (
-          <button type="button" className="tg-next" onClick={() => setI(i + 1)}>
-            Next
-          </button>
-        )}
+        <button type="button" className="tg-next" onClick={primary} disabled={busy}>{primaryLabel}</button>
       </div>
     </div>
   );
